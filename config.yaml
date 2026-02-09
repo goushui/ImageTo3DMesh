@@ -1,0 +1,117 @@
+# 3D Scene Reconstruction Pipeline Configuration
+
+# Path settings
+paths:
+  input_images: "./data/example/images"
+  output_dir: "./output"
+
+# COLMAP settings
+colmap:
+  # Feature extraction
+  feature_extraction:
+    camera_model: "SIMPLE_RADIAL"
+    single_camera: true
+    image_list_path: null
+  # Feature matching
+  matching:
+    type: "exhaustive"  # Options: exhaustive, sequential, vocab_tree
+    max_num_matches: 32768
+  # Reconstruction
+  sparse:
+    multiple_models: false
+  # Dense reconstruction
+  dense:
+    max_image_size: 1000
+    patch_match_stereo:
+      window_radius: 5
+      num_iterations: 5
+    stereo_fusion:
+      min_num_pixels: 5
+      max_reproj_error: 2.0
+      max_depth_error: 0.01
+
+# SAM 3 (Segment Anything Model 3) settings
+sam:
+  model_name: "facebook/sam3"  # Hugging Face model name
+  threshold: 0.5  # Confidence threshold for detections
+  mask_threshold: 0.5  # Threshold for mask binarization
+
+# CLIP classification settings
+clip:
+  model_name: "ViT-B-32"  # Kept for backwards compatibility
+  pretrained: "openai"
+  categories:
+    - "building"
+    - "roof"
+    - "wall"
+    - "window"
+    - "door"
+    - "sky"
+    - "ground"
+  confidence_threshold: 0.3
+
+# 3D Projection settings
+projection:
+  depth_consistency_threshold: 0.1  # Relative depth difference threshold
+  min_view_count: 2  # Minimum views for confident label
+  use_depth_maps: true
+
+# Object extraction settings
+extraction:
+  min_points_per_object: 50
+  confidence_threshold: 0.5
+  clustering:
+    algorithm: "dbscan"  # Options: dbscan, hdbscan
+    eps: 0.05  # DBSCAN epsilon (distance threshold)
+    min_samples: 10  # Minimum points for core point
+  outlier_removal:
+    nb_neighbors: 20
+    std_ratio: 2.0
+
+# Mesh reconstruction settings
+meshing:
+  method: "poisson"  # Options: poisson, ball_pivoting
+  poisson:
+    depth: 9  # Octree depth (higher = more detail)
+    width: 0
+    scale: 1.1
+    linear_fit: false
+  ball_pivoting:
+    radii: [0.005, 0.01, 0.02, 0.04]
+  normal_estimation:
+    radius: 0.1
+    max_nn: 30
+  simplification:
+    enabled: true
+    target_reduction: 0.5  # Keep 50% of faces
+  clean_mesh: true
+
+# Export settings
+export:
+  formats:
+    - "obj"
+    - "fbx"
+    - "stl"
+  coordinate_systems:
+    unreal:
+      up_axis: "Z"
+      scale: 100  # meters to centimeters
+    ros:
+      up_axis: "Z"
+      forward_axis: "X"
+      scale: 1.0  # meters
+  generate_collision_mesh: true
+  generate_scene_graph: true
+
+# Processing settings
+processing:
+  batch_size: 4  # Images to process in batch
+  max_image_dimension: 1920  # Resize large images
+  num_workers: 4
+  use_gpu: true  # Auto-detect: MPS > CUDA > CPU
+
+# Logging and checkpointing
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  save_progress_images: true
+  checkpoint_interval: 10  # Save checkpoint every N images

@@ -1,0 +1,34 @@
+# Large directories (too big for git)
+output/
+models/
+sam3/
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+venv/
+env/
+
+# Checkpoints and weights
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
